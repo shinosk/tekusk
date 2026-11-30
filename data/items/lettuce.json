@@ -9,7 +9,7 @@
   "buyKeyword": "レタス",
   "source": "vegetan",
   "hasDaily": true,
-  "updatedAt": "2026-11-29T02:50:50.188Z",
+  "updatedAt": "2026-11-30T03:09:35.941Z",
   "series": [
     {
       "date": "2026-06-01",
@@ -857,6 +857,13 @@
       "arrival": 236.086,
       "normalPrice": 203,
       "normalRatio": 1.2758620689655173
+    },
+    {
+      "date": "2026-11-27",
+      "price": 267,
+      "arrival": 190.288,
+      "normalPrice": 203,
+      "normalRatio": 1.3152709359605912
     }
   ],
   "monthly": [
