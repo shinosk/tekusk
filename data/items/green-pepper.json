@@ -9,7 +9,7 @@
   "buyKeyword": "ピーマン",
   "source": "vegetan",
   "hasDaily": true,
-  "updatedAt": "2026-12-02T17:15:21.643Z",
+  "updatedAt": "2026-12-03T21:21:09.799Z",
   "series": [
     {
       "date": "2026-06-01",
@@ -878,6 +878,13 @@
       "arrival": 97.851,
       "normalPrice": 497,
       "normalRatio": 1.1750503018108651
+    },
+    {
+      "date": "2026-12-01",
+      "price": 579,
+      "arrival": 65.578,
+      "normalPrice": 502,
+      "normalRatio": 1.153386454183267
     }
   ],
   "monthly": [
