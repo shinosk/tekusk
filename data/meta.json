@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T03:00:32.227Z",
+  "generatedAt": "2026-12-08T00:50:00.547Z",
   "primarySource": "vegetan",
   "sources": {
     "vegetan": {
@@ -12,10 +12,10 @@
       "attribution": "独立行政法人農畜産業振興機構『ベジ探』のデータを加工して作成（原資料: 農林水産省「青果物卸売市場調査」等）",
       "cadence": "daily",
       "itemCount": 19,
-      "totalPoints": 2913,
-      "latestDate": "2026-12-04",
+      "totalPoints": 2928,
+      "latestDate": "2026-12-05",
       "missing": [],
-      "updatedAt": "2026-12-07T03:00:27.680Z"
+      "updatedAt": "2026-12-08T00:49:57.118Z"
     },
     "commodity": {
       "id": "commodity",
@@ -30,7 +30,7 @@
       "totalPoints": 11674,
       "latestDate": "2017-06-01",
       "missing": [],
-      "updatedAt": "2026-12-07T03:00:32.227Z"
+      "updatedAt": "2026-12-08T00:50:00.547Z"
     },
     "retail": {
       "id": "retail",
@@ -46,7 +46,7 @@
       "totalPoints": 1200,
       "latestDate": "2026-11-01",
       "missing": [],
-      "updatedAt": "2026-12-07T03:00:31.748Z"
+      "updatedAt": "2026-12-08T00:50:00.137Z"
     },
     "estat": {
       "id": "estat",
@@ -76,7 +76,7 @@
     "cadence": "daily"
   },
   "itemCount": 45,
-  "totalPoints": 14587,
-  "latestDate": "2026-12-04",
+  "totalPoints": 14602,
+  "latestDate": "2026-12-05",
   "missing": []
 }
