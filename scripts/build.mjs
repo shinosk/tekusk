@@ -561,7 +561,7 @@ function renderRetailIndex(site, meta, retailRecords, cityList, updatedLabel, fr
     .map(
       (c) => `<a class="card item-card" href="/retail/${esc(c.citySlug)}/">
         <span class="nm">${esc(c.cityName)}</span>
-        <span class="down">小売価格を見る →</span>
+        <span class="down">小売価格を見る</span>
       </a>`
     )
     .join('');
@@ -827,88 +827,62 @@ ${sections}
 <div class="notice estat-note">${esc(ESTAT_ATTRIBUTION)}</div>`;
 }
 
-// Self-drawn hero illustration: a rounded market panel with a price line
-// dipping to a highlighted "買い時" (buy) point, plus two understated produce
-// motifs. Colors come from the CSS accent vars, so it adapts to light/dark.
-// Kept intentionally light (~1KB) to respect the per-page size budget.
-function heroSvg() {
-  return `<svg class="hero-svg" viewBox="0 0 420 300" role="img" aria-label="卸売価格の推移と買い時のイメージ図">
-  <rect class="hs-panel" x="8" y="8" width="404" height="284" rx="18"/>
-  <line class="hs-grid" x1="30" y1="98" x2="392" y2="98"/>
-  <line class="hs-grid" x1="30" y1="158" x2="392" y2="158"/>
-  <line class="hs-grid" x1="30" y1="218" x2="392" y2="218"/>
-  <path class="hs-area" d="M40 118 L100 100 L155 146 L210 126 L265 180 L320 216 L376 192 L376 252 L40 252 Z"/>
-  <path class="hs-line" d="M40 118 L100 100 L155 146 L210 126 L265 180 L320 216 L376 192"/>
-  <circle class="hs-ring" cx="320" cy="216" r="11"/>
-  <circle class="hs-dot" cx="320" cy="216" r="5"/>
-  <rect class="hs-tag" x="290" y="172" width="60" height="24" rx="7"/>
-  <text class="hs-tag-t" x="320" y="188" text-anchor="middle">買い時</text>
-  <g transform="translate(72 60)">
-    <path class="hs-leaf" d="M-2 -17 C6 -22 15 -18 15 -18 C15 -10 8 -6 0 -9 Z"/>
-    <circle class="hs-fruit" cx="0" cy="3" r="15"/>
-  </g>
-  <g transform="translate(352 58)">
-    <circle class="hs-fruit" cx="0" cy="0" r="14" opacity="0.92"/>
-    <path class="hs-fruit-v" d="M0 -14 A14 14 0 0 1 0 14"/>
-  </g>
-</svg>`;
-}
-
-// Small line-art icons for the "できること" cards (accent stroke, dark-mode safe).
-const USE_ICONS = {
-  buy: `<svg class="use-ico" viewBox="0 0 24 24" aria-hidden="true"><path class="uc-stroke" d="M3 8l5 4 3-2 4 4"/><circle class="uc-stroke" cx="15" cy="14" r="0.6"/><path class="uc-stroke" d="M15 18v2M11 20h8"/></svg>`,
-  trend: `<svg class="use-ico" viewBox="0 0 24 24" aria-hidden="true"><path class="uc-stroke" d="M4 4v16h16"/><path class="uc-stroke" d="M7 15l3-4 3 2 5-7"/></svg>`,
-  origin: `<svg class="use-ico" viewBox="0 0 24 24" aria-hidden="true"><path class="uc-stroke" d="M12 21s6-5.4 6-10a6 6 0 10-12 0c0 4.6 6 10 6 10Z"/><circle class="uc-stroke" cx="12" cy="11" r="2.2"/></svg>`,
-};
-
-function useCard(ico, title, desc, linkText, href) {
-  return `<div class="use-card">
-    ${ico}
-    <h3>${esc(title)}</h3>
-    <p>${esc(desc)}</p>
-    <a class="use-link" href="${href}">${esc(linkText)} →</a>
-  </div>`;
+// ヒーローの主役は装飾イラストではなく、その日の実データ（平年比で割安な上位品目）。
+// 該当が無い日は、平年比の低い順に並べた上位品目を出す（「割安」とは書かない）。
+function heroPanel(meta, vegEntries, rankings) {
+  const buys = rankings.buys.slice(0, 4);
+  const list = buys.length
+    ? buys
+    : [...vegEntries]
+        .filter((e) => e.stats.vsNormalPct != null)
+        .sort((x, y) => x.stats.vsNormalPct - y.stats.vsNormalPct)
+        .slice(0, 4);
+  if (list.length === 0) return '';
+  const caption = buys.length
+    ? `平年より10%以上安い野菜（${fmtDate(meta.latestDate)}）`
+    : `平年比の低い野菜（${fmtDate(meta.latestDate)}）`;
+  const rows = list
+    .map(
+      (e) => `<tr><th scope="row"><a href="/items/${e.item.slug}/">${esc(e.item.name)}</a></th><td class="num">${fmtNum(e.stats.latest.price, 0)}<small> ${esc(e.item.unit)}</small></td><td class="num ${trendClass(e.stats.vsNormalPct)}">${fmtPct(e.stats.vsNormalPct)}</td></tr>`
+    )
+    .join('');
+  return `<figure class="hero-data">
+    <figcaption>${esc(caption)}</figcaption>
+    <table><thead><tr><th scope="col">品目</th><th scope="col" class="num">卸売価格</th><th scope="col" class="num">平年比</th></tr></thead><tbody>${rows}</tbody></table>
+  </figure>`;
 }
 
 // Hero + "できること" + honest data disclosure — the top-of-page framing that
 // tells a first-time visitor what this site is and how to use it.
-function renderIntro(site, meta, vegEntries) {
+function renderIntro(site, meta, vegEntries, rankings) {
   const hero = `
 <section class="hero">
   <div class="hero-copy">
-    <span class="hero-eyebrow">全国の卸売市場データを毎日更新</span>
-    <h1 class="hero-title">野菜と果物の<span class="accent">買い時</span>が、<br>ひと目でわかる。</h1>
-    <p class="hero-sub">公的な市場データから、いま平年より安い品目・価格の推移・産地の相場を毎日自動で集計。今週の献立にも、お店の仕入れにも役立つ、登録不要の無料サイトです。</p>
-    <div class="hero-cta">
-      <a class="btn btn-primary" href="#buy">今週の買い時を見る</a>
-      <a class="btn btn-ghost" href="#items">品目一覧</a>
-    </div>
-    <p class="hero-meta">最新集計 <strong>${fmtDate(meta.latestDate)}</strong>　・　野菜${vegEntries.length}品目＋果実データ　・　完全無料</p>
+    <h1 class="hero-title"><span>野菜と果物の買い時を、</span><span>市場の価格から。</span></h1>
+    <p class="hero-sub">全国の卸売市場で毎日つく野菜の値段を、例年の同じ時期と比べています。平年より安い品目、価格の推移、産地ごとの相場がわかります。家庭の献立にも、店の仕入れにも使えます。登録は要りません。</p>
+    <p class="hero-cta"><a class="btn btn-primary" href="#buy">今日の買い時を見る</a><a class="text-link" href="#items">品目一覧へ</a></p>
+    <p class="hero-meta">最新集計 <strong>${fmtDate(meta.latestDate)}</strong>／野菜${vegEntries.length}品目と果実の産地データ</p>
   </div>
-  <div class="hero-art">${heroSvg()}</div>
+  ${heroPanel(meta, vegEntries, rankings)}
 </section>`;
-
-  const cards = [
-    useCard(USE_ICONS.buy, '今週の買い時がわかる', '当日の卸売価格が平年より割安な品目をピックアップ。毎日の献立や、飲食店・八百屋の仕入れの判断に。', '買い時を見る', '#buy'),
-    useCard(USE_ICONS.trend, '価格の推移と旬がわかる', '品目ごとの日次・長期の価格チャートに、選び方・保存・旬のポイントを添えて掲載しています。', '品目一覧を見る', '#items'),
-    useCard(USE_ICONS.origin, '産地・地域別の相場がわかる', '主要産地の入荷量シェアと、消費地域（卸売市場）別の月別卸売価格を政府統計から掲載。', '産地データを見る', '#fruits'),
-  ].join('');
 
   const about = `
 <section class="about-block">
-  <h2>${esc(site.siteName)}でできること</h2>
-  <p class="lead">全国の卸売市場で取引される野菜・果物の価格を、公的なオープンデータから毎日自動で集計し、無料で公開しています。難しい登録は不要。気になる品目の「いま」と「これまで」がすぐに分かります。</p>
-  <div class="grid use-grid">${cards}</div>
-  <p class="more-links">このほか、<a href="/retail/">都市別の小売価格</a>や<a href="/weekly/">今週の値動きレポート</a>、価格の見方をまとめた<a href="/guides/">価格ガイド</a>もご覧いただけます。</p>
+  <h2>${esc(site.siteName)}でわかること</h2>
+  <dl class="use-list">
+    <div><dt><a href="#buy">平年より安い野菜</a></dt><dd>当日の卸売価格が平年を10%以上下回った品目を一覧にしています。献立や仕入れの品目を決める前の確認に。</dd></div>
+    <div><dt><a href="#items">品目ごとの価格の推移</a></dt><dd>日次と2005年からの月次のチャートに、旬・選び方・保存方法を添えています。</dd></div>
+    <div><dt><a href="#fruits">産地と地域ごとの相場</a></dt><dd>主要産地の入荷量シェアと、消費地域（卸売市場）別の月別卸売価格です。農林水産省の統計から作成しています。</dd></div>
+    <div><dt><a href="/retail/">都市別の小売価格</a></dt><dd>店頭価格の月次調査を都市ごとに並べています。週ごとの値動きは<a href="/weekly/">週次レポート</a>、指標の読み方は<a href="/guides/">価格ガイド</a>で解説しています。</dd></div>
+  </dl>
   <div class="notice">
-    価格データは3つの公的な出典にもとづいています。<strong>①日次の卸売価格</strong>（独立行政法人農畜産業振興機構「ベジ探」。原資料は農林水産省の卸売市場調査）／<strong>②都市別の小売価格</strong>（同・月次調査）／<strong>③産地・地域別の卸売価格</strong>（農林水産省「青果物卸売市場調査」・e-Stat。年次の確報値）。卸売価格は市場での公表まで数営業日ほどかかるため直近数日は反映が遅れることがあり、産地別データは最新の公表年をもとにしています。更新は毎日自動で行っているため、人手をかけずに最新の数値を反映しています。
+    出典は3つです。日次の卸売価格は独立行政法人農畜産業振興機構「ベジ探」（原資料は農林水産省の卸売市場調査）、都市別の小売価格は同機構の月次調査、産地・地域別の卸売価格は農林水産省「青果物卸売市場調査」（e-Stat、年次の確報値）です。卸売価格は市場の公表まで数営業日かかるため、直近の数日は反映が遅れます。産地別データは最新の公表年の値です。集計は毎朝7時ごろに更新します。
   </div>
 </section>`;
 
   return hero + about;
 }
 
-// ---- Page: index (vegetable-first) ----------------------------------------
 function renderIndex(site, meta, vegEntries, rankings, updatedLabel, freshness, estatStandalone = []) {
   const byCat = new Map();
   for (const e of vegEntries) {
@@ -954,7 +928,7 @@ function renderIndex(site, meta, vegEntries, rankings, updatedLabel, freshness, 
     .join('');
 
   const body = `
-${renderIntro(site, meta, vegEntries)}
+${renderIntro(site, meta, vegEntries, rankings)}
 
 <h2 id="buy"><span class="dot dot-buy"></span>いまが買い時の野菜</h2>
 <p class="lead">${esc(headline(meta, rankings))}</p>
@@ -1255,7 +1229,7 @@ function renderPrivacy(site, updatedLabel, freshness) {
 <p>当サイトは、公的なオープンデータをもとに野菜・果物の価格を掲載する情報サイトであり、会員登録やログインを必要としません。氏名・住所・電話番号といった個人情報を、フォーム等を通じて能動的に収集することはありません。お問い合わせ等でメールをお送りいただいた場合に限り、返信のためにメールアドレスおよびその内容を利用しますが、返信の目的以外には使用せず、第三者に提供することはありません。</p>
 
 <h2>Cookie(クッキー)とアクセス情報について</h2>
-<p>当サイトでは、閲覧体験の向上や広告配信のためにCookieを使用することがあります。Cookieとは、ウェブサイトを閲覧した際にブラウザに保存される小さなデータで、これ自体があなたの氏名などの個人情報を含むものではありません。Cookieの受け入れは、お使いのブラウザの設定で無効にすることができます。無効にした場合でも、当サイトの基本的な閲覧は可能です。</p>
+<p>当サイトでは、閲覧体験の向上や広告配信のためにCookieを使用することがあります。Cookieとは、ウェブサイトを閲覧した際にブラウザに保存される小さなデータで、これ自体があなたの氏名などの個人情報を含むものではありません。Cookieの受け入れは、お使いのブラウザの設定で無効にできます。無効にした場合でも、当サイトの基本的な閲覧は可能です。</p>
 ${analyticsPara}
 
 <h2>第三者配信の広告サービスについて</h2>
@@ -1316,23 +1290,22 @@ function renderContact(site, updatedLabel, freshness) {
   const body = `
 <div class="article">
 <h1>お問い合わせ</h1>
-<p class="article-lead">${esc(site.siteName)}をご利用いただきありがとうございます。ご質問・ご意見のほか、掲載データに関するご連絡は、下記のメールアドレスまでお寄せください。</p>
+<p class="article-lead">${esc(site.siteName)}へのご連絡は、下記のメールアドレスで受け付けています。</p>
 
 <h2>連絡先</h2>
 <p>${mailLink || 'ただいまお問い合わせ窓口を準備中です。'}</p>
-<p class="lead">お手数ですが、上記アドレス宛てにメールでご連絡ください。件名に用件がわかる一言を添えていただけると、確認がスムーズになります。</p>
+<p class="lead">件名に用件を一言添えていただくと、確認が早くなります。</p>
 
-<h2>お気軽にお寄せください</h2>
-<p>次のようなご連絡を歓迎しています。</p>
+<h2>受け付けている内容</h2>
 <ul>
-  <li><strong>掲載データの誤りのご指摘</strong> ― 価格や品目、表記に誤りを見つけられた場合は、該当ページのURLとあわせてお知らせいただけると助かります。</li>
-  <li><strong>データの出典・算出方法に関するご質問</strong> ― 数値の根拠や指標の意味について、わかりにくい点があればお問い合わせください。</li>
-  <li><strong>掲載・取材・その他のご相談</strong> ― サイトの内容に関するご相談やご提案もお待ちしています。</li>
+  <li>掲載データの誤り。価格や品目名、表記の誤りは、該当ページのURLを添えてお知らせください。</li>
+  <li>データの出典や算出方法についてのご質問。</li>
+  <li>掲載や取材、その他サイトの内容に関するご相談。</li>
 </ul>
 
 <h2>返信について</h2>
-<p>当サイトは少人数で運営しているため、内容の確認や返信にお時間をいただく場合があります。いただいたすべてのメールにお返事できない場合もございますが、内容は必ず拝見しています。あらかじめご了承ください。</p>
-<p class="lead">なお、価格は公的な調査にもとづく参考値であり、個別の取引価格や在庫状況についてはお答えできません。データの出典や免責事項については<a href="/about/">運営・データ出典のページ</a>を、個人情報の取り扱いについては<a href="/privacy/">プライバシーポリシー</a>をご確認ください。</p>
+<p>少人数で運営しているため、返信までお時間をいただくことがあります。すべてのメールにお返事できるとは限りませんが、内容はすべて確認しています。</p>
+<p class="lead">掲載している価格は公的な調査にもとづく参考値です。個別の取引価格や在庫についてはお答えできません。データの出典や免責事項については<a href="/about/">運営・データ出典のページ</a>を、個人情報の取り扱いについては<a href="/privacy/">プライバシーポリシー</a>をご確認ください。</p>
 
 <table>
   <tr><th>運営者</th><td>${esc(operator)}</td></tr>
@@ -1364,13 +1337,12 @@ function renderGuidesIndex(site, updatedLabel, freshness) {
     (g) => `<a class="card guide-card" href="/guides/${esc(g.slug)}/">
       <h3>${esc(g.title)}</h3>
       <p>${esc(g.description)}</p>
-      <span class="read">続きを読む →</span>
     </a>`
   ).join('');
 
   const body = `
 <h1>野菜と果物の価格ガイド</h1>
-<p class="lead">卸売価格や平年比の見方、旬の野菜をお得に買うコツ、産地と相場の関係など、${esc(site.siteName)}編集部が、価格データをもっと役立てていただくための解説記事をまとめました。数字の背景を知ると、毎日の買い物や仕入れの判断がぐっとしやすくなります。</p>
+<p class="lead">平年比の読み方、旬の野菜が安くなる時期、産地と相場の関係について、${esc(site.siteName)}編集部が解説しています。</p>
 <div class="grid guide-grid">${cards}</div>
 <p class="more-links">価格の一覧は<a href="/">トップページ</a>、都市別の店頭価格は<a href="/retail/">小売価格ページ</a>、データの出典は<a href="/about/">運営・データ出典</a>でご覧いただけます。</p>
 `;
@@ -1412,7 +1384,10 @@ function renderGuidePage(site, guide, updatedLabel, freshness) {
   const sections = guide.sections
     .map((s) => `<h2>${esc(s.h)}</h2>\n${s.p.map((p) => `<p>${esc(p)}</p>`).join('\n')}`)
     .join('\n');
-  const summary = guide.summary.map((p) => `<p>${esc(p)}</p>`).join('\n');
+  // まとめは本文の繰り返しになりやすいため、記事側で書いた場合だけ出す。
+  const summary = (guide.summary || []).length
+    ? `<h2>まとめ</h2>\n${guide.summary.map((p) => `<p>${esc(p)}</p>`).join('\n')}`
+    : '';
   const related = guide.related
     .map((r) => `<li><a href="${esc(r.path)}">${esc(r.name)}</a></li>`)
     .join('\n');
@@ -1423,8 +1398,6 @@ function renderGuidePage(site, guide, updatedLabel, freshness) {
 <p class="article-meta">${esc(operator)}　|　公開日: ${esc(guide.datePublished)}</p>
 <p class="article-lead">${esc(guide.lead)}</p>
 ${sections}
-
-<h2>まとめ</h2>
 ${summary}
 
 <h2>あわせて読みたい</h2>

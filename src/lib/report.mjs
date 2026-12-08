@@ -143,24 +143,24 @@ export function retailWeeklyParagraph(retailRecords, cityList = []) {
   return parts.join('');
 }
 
+// 平年比の言い方。±2%未満は「平年並み」とし、0.0%を「割高」と書かない。
+function normalRel(pct) {
+  if (Math.abs(pct) < 2) return '平年並み';
+  return pct < 0 ? '平年より安い水準' : '平年より高い水準';
+}
+
 // Per-item short description sentence.
 export function itemBlurb(item, stats) {
+  const normal =
+    stats.vsNormalPct != null
+      ? `平年比は${fmtPct(stats.vsNormalPct)}で、${normalRel(stats.vsNormalPct)}です。`
+      : '';
   if (stats.daily) {
     const dayLabel = fmtDate(stats.latest.date);
     const dir = trendWord(stats.wowPct);
-    let s = `${item.name}（${item.origin}）の${dayLabel}の卸売価格は${fmtNum(stats.latest.price, 0)}${item.unit}で、直近1週間で${fmtPct(stats.wowPct)}の${dir}です。`;
-    if (stats.vsNormalPct != null) {
-      const rel = stats.vsNormalPct < 0 ? '平年より割安' : '平年より割高';
-      s += `平年比は${fmtPct(stats.vsNormalPct)}（${rel}）となっています。`;
-    }
-    return s;
+    return `${item.name}の卸売価格は、${item.origin}で${dayLabel}に${fmtNum(stats.latest.price, 0)}${item.unit}でした。直近1週間では${fmtPct(stats.wowPct)}の${dir}です。${normal}`;
   }
   const monthLabel = fmtMonth(stats.latest.date);
   const dir = trendWord(stats.momPct);
-  let s = `${item.name}（${item.origin}）の${monthLabel}の価格は${fmtNum(stats.latest.price)}${item.unit}で、前月比${fmtPct(stats.momPct)}の${dir}です。`;
-  if (stats.vsNormalPct != null) {
-    const rel = stats.vsNormalPct < 0 ? '平年より割安' : '平年より割高';
-    s += `平年比は${fmtPct(stats.vsNormalPct)}（${rel}）となっています。`;
-  }
-  return s;
+  return `${item.name}の価格は、${item.origin}で${monthLabel}に${fmtNum(stats.latest.price)}${item.unit}でした。前月比は${fmtPct(stats.momPct)}の${dir}です。${normal}`;
 }
