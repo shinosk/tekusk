@@ -9,7 +9,7 @@
   "buyKeyword": "里芋",
   "source": "vegetan",
   "hasDaily": true,
-  "updatedAt": "2026-12-09T06:28:03.993Z",
+  "updatedAt": "2026-12-10T10:10:49.354Z",
   "series": [
     {
       "date": "2026-06-01",
@@ -913,6 +913,13 @@
       "arrival": 48.052,
       "normalPrice": 345,
       "normalRatio": 1.2057971014492754
+    },
+    {
+      "date": "2026-12-08",
+      "price": 434,
+      "arrival": 41.146,
+      "normalPrice": 345,
+      "normalRatio": 1.2579710144927536
     }
   ],
   "monthly": [
