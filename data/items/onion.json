@@ -9,7 +9,7 @@
   "buyKeyword": "玉ねぎ",
   "source": "vegetan",
   "hasDaily": true,
-  "updatedAt": "2026-12-10T10:10:49.346Z",
+  "updatedAt": "2026-12-11T11:24:03.980Z",
   "series": [
     {
       "date": "2026-06-01",
@@ -918,6 +918,13 @@
       "date": "2026-12-08",
       "price": 78,
       "arrival": 324.934,
+      "normalPrice": 173,
+      "normalRatio": 0.4508670520231214
+    },
+    {
+      "date": "2026-12-10",
+      "price": 78,
+      "arrival": 405.028,
       "normalPrice": 173,
       "normalRatio": 0.4508670520231214
     }
