@@ -122,9 +122,11 @@ test('build.mjs emits retail pages and item explainer/retail sections', (t) => {
   assert.match(tomato, /選び方・保存・価格の見方/);
   assert.match(tomato, new RegExp(`href="${escPrefix}/retail/sapporo/`));
 
-  // Sitemap includes the retail URLs; nav link is present site-wide.
+  // Sitemap has the retail index; per-city pages are noindex and left out.
   const sitemap = fs.readFileSync(path.join(PUBLIC_DIR, 'sitemap.xml'), 'utf8');
-  assert.match(sitemap, /\/retail\/sapporo\//);
+  assert.match(sitemap, /\/retail\/</);
+  assert.doesNotMatch(sitemap, /\/retail\/sapporo\//);
+  assert.match(fs.readFileSync(path.join(PUBLIC_DIR, 'retail/sapporo/index.html'), 'utf8'), /noindex,follow/);
   assert.match(fs.readFileSync(path.join(PUBLIC_DIR, 'index.html'), 'utf8'), /小売価格/);
 });
 
@@ -245,7 +247,7 @@ test('build.mjs emits privacy/contact/guides pages with footer links and JSON-LD
 // copy + the ベジ探 attribution and NO archive banner, while commodity pages
 // must carry the archive banner. This is the "freshness per data source"
 // requirement made observable in the generated HTML.
-test('per-source freshness: veg pages live, commodity pages archived', (t) => {
+test('per-source freshness: veg pages live, commodity archive unpublished by default', (t) => {
   const meta = fs.existsSync(path.join(DATA_DIR, 'meta.json'))
     ? JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'meta.json'), 'utf8'))
     : null;
@@ -256,7 +258,6 @@ test('per-source freshness: veg pages live, commodity pages archived', (t) => {
   execFileSync('node', ['scripts/build.mjs'], { cwd: ROOT, stdio: 'pipe' });
 
   const tomato = fs.readFileSync(path.join(PUBLIC_DIR, 'items/tomato/index.html'), 'utf8');
-  const banana = fs.readFileSync(path.join(PUBLIC_DIR, 'items/banana/index.html'), 'utf8');
   const index = fs.readFileSync(path.join(PUBLIC_DIR, 'index.html'), 'utf8');
   const about = fs.readFileSync(path.join(PUBLIC_DIR, 'about/index.html'), 'utf8');
 
@@ -266,10 +267,12 @@ test('per-source freshness: veg pages live, commodity pages archived', (t) => {
   assert.match(tomato, /日次の卸売価格/);
   assert.match(tomato, /長期の価格推移（2005年〜・月次）/);
 
-  // commodity page: archive banner + honest framing on the same build
-  assert.match(banana, /archive-banner/);
-  assert.match(banana, /月次アーカイブ/);
-  assert.match(banana, /国際市況アーカイブ/);
+  // 国際市況アーカイブは既定で非公開（主題外・2017年で更新停止の薄いページ）
+  assert.ok(!fs.existsSync(path.join(PUBLIC_DIR, 'items/banana/index.html')));
+  assert.ok(!fs.existsSync(path.join(PUBLIC_DIR, 'archive/index.html')));
+  const sm = fs.readFileSync(path.join(PUBLIC_DIR, 'sitemap.xml'), 'utf8');
+  assert.doesNotMatch(sm, /\/archive\/|\/items\/banana\//);
+  assert.doesNotMatch(index, /国際市況/);
 
   // top page: vegetable-first with 平年比-based buy framing + attribution
   assert.doesNotMatch(index, /archive-banner/);
