@@ -9,7 +9,7 @@
   "buyKeyword": "白菜",
   "source": "vegetan",
   "hasDaily": true,
-  "updatedAt": "2026-12-14T09:51:22.176Z",
+  "updatedAt": "2026-12-15T15:55:50.705Z",
   "series": [
     {
       "date": "2026-06-01",
@@ -941,6 +941,13 @@
       "arrival": 382.893,
       "normalPrice": 51,
       "normalRatio": 2.235294117647059
+    },
+    {
+      "date": "2026-12-14",
+      "price": 94,
+      "arrival": 664.145,
+      "normalPrice": 51,
+      "normalRatio": 1.8431372549019607
     }
   ],
   "monthly": [

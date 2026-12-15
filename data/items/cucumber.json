@@ -9,7 +9,7 @@
   "buyKeyword": "きゅうり",
   "source": "vegetan",
   "hasDaily": true,
-  "updatedAt": "2026-12-14T09:51:22.182Z",
+  "updatedAt": "2026-12-15T15:55:50.709Z",
   "series": [
     {
       "date": "2026-06-01",
@@ -941,6 +941,13 @@
       "arrival": 102.558,
       "normalPrice": 440,
       "normalRatio": 1.3318181818181818
+    },
+    {
+      "date": "2026-12-14",
+      "price": 644,
+      "arrival": 139.73,
+      "normalPrice": 440,
+      "normalRatio": 1.4636363636363636
     }
   ],
   "monthly": [
