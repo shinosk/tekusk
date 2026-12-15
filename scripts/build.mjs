@@ -523,6 +523,8 @@ ${adSlot(site, site.adsenseSlotItem)}
   ];
 
   return renderPage(site, {
+    // 都市別ページは表のみで本文が薄いため検索対象外（一覧ページ /retail/ を索引させる）。
+    noindex: true,
     title: `${cityName}の野菜小売価格`,
     description: `${cityName}の主要野菜${withData.length}品目の月次小売価格（円/kg）。全国平均と比べて割安な品目、品目別の価格推移を掲載。`,
     path: canonicalPath,
@@ -949,8 +951,8 @@ ${catSections}
 
 ${estatTopSection(estatStandalone)}
 
-<h2>国際市況アーカイブ</h2>
-<p class="lead">バナナ・小麦・コーヒーなど食品コモディティ26品目の国際市況（1980〜2017年・月次）の長期アーカイブも<a href="/archive/">こちら</a>で公開しています。</p>
+${site.publishCommodityArchive === true ? `<h2>国際市況アーカイブ</h2>
+<p class="lead">バナナ・小麦・コーヒーなど食品コモディティ26品目の国際市況（1980〜2017年・月次）の長期アーカイブも<a href="/archive/">こちら</a>で公開しています。</p>` : ''}
 
 <div class="notice">${esc(VEGETAN_ATTRIBUTION)}</div>
 `;
@@ -1129,7 +1131,7 @@ function renderAbout(site, meta, updatedLabel, freshnessBySource) {
 <p>果実（りんご・みかん・ぶどう等）の品目ページ、および一部の野菜ページの「産地と地域別の卸売価格（政府統計）」セクションは、農林水産省「青果物卸売市場調査」（e-Stat）の<strong>年次確報</strong>を原資料としています。産地別の入荷量シェアと、主要消費地域（卸売市場）別の月別卸売価格を、政府標準利用規約に基づき出典を明示して加工・掲載しています。日次のベジ探価格とは調査・時点が異なる、年に一度公表される確報値です。</p>`
     : '';
 
-  const comRows = com
+  const comRows = com && site.publishCommodityArchive === true
     ? `
 <h2>データの出典（国際市況アーカイブ）</h2>
 <table>
@@ -1162,7 +1164,7 @@ function renderAbout(site, meta, updatedLabel, freshnessBySource) {
 <p>スーパーや市場に並ぶ野菜・果物の価格は、天候や産地の切り替わりで日々動いています。ただ、その「いまが高いのか安いのか」を消費者やお店の人が自分で調べるのは簡単ではありません。${esc(site.siteName)}は、公的機関が公開している価格データをわかりやすく整理し、<strong>「いま平年より割安な品目（買い時）」「価格の推移と旬」「産地・地域別の相場」</strong>を、登録なしでひと目で確認できるようにすることを目的としています。毎日の献立を考える消費者の方にも、飲食店や八百屋など仕入れを行うプロの方にも、同じように役立つことを目指しています。</p>
 
 <h2>運営方針</h2>
-<p>掲載している数値は、いずれも国や独立行政法人が公表している一次データにもとづいています。価格そのものは加工せず、集計・グラフ化・平年比の判定といった「見やすくする」処理だけを行い、出典は各ページに明記しています。データの取得から集計、ページの生成・公開までは毎日自動で行っており、人手による価格の入力や書き換えは行っていません。これにより、鮮度を保ちながら、恣意的な操作の入り込む余地をなくしています。データの鮮度は出典ごとに判定し、更新が止まった系統（国際市況アーカイブ）のページには、その旨を自動で表示します。</p>
+<p>掲載している数値は、いずれも国や独立行政法人が公表している一次データにもとづいています。価格そのものは加工せず、集計・グラフ化・平年比の判定といった「見やすくする」処理だけを行い、出典は各ページに明記しています。データの取得から集計、ページの生成・公開までは毎日自動で行っており、人手による価格の入力や書き換えは行っていません。これにより、鮮度を保ちながら、恣意的な操作の入り込む余地をなくしています。データの鮮度は出典ごとに判定し、更新が止まった出典のページには、その旨を自動で表示します。</p>
 ${vegRows}
 ${retRows}
 ${estRows}
@@ -1172,7 +1174,7 @@ ${comRows}
 <p>本サイトのすべてのページは、GitHub Actions の日次スケジュール（日本時間の朝）で
 データ取得スクリプトとページ生成スクリプトを実行し、自動的に再構築・公開されています。
 編集者による手動の価格入力・修正は行っていません。データの鮮度はデータソース単位で判定し、
-更新が止まったソース（国際市況アーカイブ）のページには自動でアーカイブである旨を表示します。</p>
+更新が止まった出典のページには、アーカイブである旨を自動で表示します。</p>
 
 <h2>指標の算出方法</h2>
 <ul>
@@ -1547,6 +1549,10 @@ async function main() {
 
   const vegEntries = entries.filter((e) => e.item.source === 'vegetan');
   const comEntries = entries.filter((e) => e.item.source !== 'vegetan');
+  // 国際市況アーカイブ（1980〜2017年で更新停止・サイトの主題外）は既定で公開しない。
+  // 薄い・古いページがサイト全体の評価（AdSense「有用性の低いコンテンツ」）を下げるため。
+  // config/site.json の publishCommodityArchive: true で再公開できる。
+  const comPages = site.publishCommodityArchive === true ? comEntries : [];
   const vegFresh = freshnessBySource.vegetan || primaryFresh;
   const comFresh = freshnessBySource.commodity || freshnessCopy(null, now);
 
@@ -1623,7 +1629,7 @@ async function main() {
     urls.push(`/guides/${guide.slug}/`);
   }
 
-  if (comEntries.length && vegEntries.length) {
+  if (comPages.length && vegEntries.length) {
     await write('archive/index.html', renderArchiveIndex(site, meta, comEntries, updatedLabel, comFresh));
     urls.push('/archive/');
   }
@@ -1635,7 +1641,7 @@ async function main() {
     );
     urls.push(`/items/${e.item.slug}/`);
   }
-  for (const e of comEntries) {
+  for (const e of comPages) {
     await write(`items/${e.item.slug}/index.html`, renderCommodityItemPage(site, meta, e, updatedLabel, comFresh));
     urls.push(`/items/${e.item.slug}/`);
   }
@@ -1659,8 +1665,7 @@ async function main() {
         `retail/${city.citySlug}/index.html`,
         renderRetailCityPage(site, meta, city, retailRecords, updatedLabel, retailFresh)
       );
-      urls.push(`/retail/${city.citySlug}/`);
-      retailPageCount += 1;
+      retailPageCount += 1; // noindex のため sitemap には載せない
     }
   }
 

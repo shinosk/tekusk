@@ -258,7 +258,7 @@ export function renderPage(site, page) {
 <meta property="og:image" content="${esc(ogImage)}">
 <meta property="og:locale" content="${esc(site.locale)}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="robots" content="index,follow">
+<meta name="robots" content="${page.noindex ? 'noindex,follow' : 'index,follow'}">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A5%AC%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="/assets/style.css">
 ${adsenseHead(site)}
@@ -274,7 +274,7 @@ ${archiveBanner(freshness)}
     <a href="/retail/">小売価格</a>
     <a href="/guides/">ガイド</a>
     <a href="/weekly/">週報</a>
-    <a href="/archive/">国際市況</a>
+    ${site.publishCommodityArchive === true ? '<a href="/archive/">国際市況</a>' : ''}
     <a href="/about/">データ出典</a>
   </nav>
 </div></header>
