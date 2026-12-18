@@ -9,7 +9,7 @@
   "buyKeyword": "大根",
   "source": "vegetan",
   "hasDaily": true,
-  "updatedAt": "2026-12-17T02:03:07.493Z",
+  "updatedAt": "2026-12-18T01:14:23.656Z",
   "series": [
     {
       "date": "2026-06-01",
@@ -948,6 +948,13 @@
       "arrival": 400.615,
       "normalPrice": 76,
       "normalRatio": 1.355263157894737
+    },
+    {
+      "date": "2026-12-15",
+      "price": 97,
+      "arrival": 553.782,
+      "normalPrice": 76,
+      "normalRatio": 1.2763157894736843
     }
   ],
   "monthly": [

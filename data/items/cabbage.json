@@ -9,7 +9,7 @@
   "buyKeyword": "キャベツ",
   "source": "vegetan",
   "hasDaily": true,
-  "updatedAt": "2026-12-17T02:03:07.479Z",
+  "updatedAt": "2026-12-18T01:14:23.644Z",
   "series": [
     {
       "date": "2026-06-01",
@@ -946,6 +946,13 @@
       "date": "2026-12-14",
       "price": 88,
       "arrival": 652.496,
+      "normalPrice": 98,
+      "normalRatio": 0.8979591836734694
+    },
+    {
+      "date": "2026-12-15",
+      "price": 88,
+      "arrival": 511.949,
       "normalPrice": 98,
       "normalRatio": 0.8979591836734694
     }
