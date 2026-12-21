@@ -9,7 +9,7 @@
   "buyKeyword": "ブロッコリー",
   "source": "vegetan",
   "hasDaily": true,
-  "updatedAt": "2026-12-20T00:29:58.188Z",
+  "updatedAt": "2026-12-21T00:55:31.873Z",
   "series": [
     {
       "date": "2026-06-01",
@@ -962,6 +962,13 @@
       "arrival": 178.284,
       "normalPrice": 381,
       "normalRatio": 0.910761154855643
+    },
+    {
+      "date": "2026-12-18",
+      "price": 362,
+      "arrival": 138.396,
+      "normalPrice": 381,
+      "normalRatio": 0.9501312335958005
     }
   ],
   "monthly": [

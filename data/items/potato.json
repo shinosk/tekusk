@@ -9,7 +9,7 @@
   "buyKeyword": "じゃがいも",
   "source": "vegetan",
   "hasDaily": true,
-  "updatedAt": "2026-12-20T00:29:58.199Z",
+  "updatedAt": "2026-12-21T00:55:31.884Z",
   "series": [
     {
       "date": "2026-06-01",
@@ -960,6 +960,13 @@
       "date": "2026-12-17",
       "price": 139,
       "arrival": 323.014,
+      "normalPrice": 181,
+      "normalRatio": 0.7679558011049724
+    },
+    {
+      "date": "2026-12-18",
+      "price": 139,
+      "arrival": 323.183,
       "normalPrice": 181,
       "normalRatio": 0.7679558011049724
     }
