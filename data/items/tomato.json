@@ -9,7 +9,7 @@
   "buyKeyword": "トマト",
   "source": "vegetan",
   "hasDaily": true,
-  "updatedAt": "2026-12-21T00:55:31.875Z",
+  "updatedAt": "2026-12-22T03:02:00.235Z",
   "series": [
     {
       "date": "2026-06-01",
@@ -969,6 +969,13 @@
       "arrival": 146.905,
       "normalPrice": 493,
       "normalRatio": 1.079107505070994
+    },
+    {
+      "date": "2026-12-19",
+      "price": 540,
+      "arrival": 153.944,
+      "normalPrice": 493,
+      "normalRatio": 1.0953346855983772
     }
   ],
   "monthly": [
