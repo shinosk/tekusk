@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T02:02:56.179Z",
+  "generatedAt": "2026-12-27T01:12:56.139Z",
   "primarySource": "vegetan",
   "sources": {
     "vegetan": {
@@ -15,7 +15,7 @@
       "totalPoints": 3123,
       "latestDate": "2026-12-24",
       "missing": [],
-      "updatedAt": "2026-12-26T02:02:51.336Z"
+      "updatedAt": "2026-12-27T01:12:52.840Z"
     },
     "commodity": {
       "id": "commodity",
@@ -30,7 +30,7 @@
       "totalPoints": 11674,
       "latestDate": "2017-06-01",
       "missing": [],
-      "updatedAt": "2026-12-26T02:02:56.179Z"
+      "updatedAt": "2026-12-27T01:12:56.139Z"
     },
     "retail": {
       "id": "retail",
@@ -46,7 +46,7 @@
       "totalPoints": 1350,
       "latestDate": "2026-12-01",
       "missing": [],
-      "updatedAt": "2026-12-26T02:02:55.813Z"
+      "updatedAt": "2026-12-27T01:12:55.791Z"
     },
     "estat": {
       "id": "estat",
