@@ -9,7 +9,7 @@
   "buyKeyword": "ほうれん草",
   "source": "vegetan",
   "hasDaily": true,
-  "updatedAt": "2026-12-27T01:12:52.829Z",
+  "updatedAt": "2026-12-28T01:57:02.407Z",
   "series": [
     {
       "date": "2026-06-01",
@@ -997,6 +997,13 @@
       "arrival": 52.921,
       "normalPrice": 571,
       "normalRatio": 1.0350262697022767
+    },
+    {
+      "date": "2026-12-25",
+      "price": 562,
+      "arrival": 48.065,
+      "normalPrice": 571,
+      "normalRatio": 0.9842381786339754
     }
   ],
   "monthly": [
