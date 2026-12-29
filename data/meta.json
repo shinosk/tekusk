@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T01:57:07.181Z",
+  "generatedAt": "2026-12-29T04:18:08.600Z",
   "primarySource": "vegetan",
   "sources": {
     "vegetan": {
@@ -30,7 +30,7 @@
       "totalPoints": 11674,
       "latestDate": "2017-06-01",
       "missing": [],
-      "updatedAt": "2026-12-28T01:57:07.181Z"
+      "updatedAt": "2026-12-29T04:18:08.600Z"
     },
     "retail": {
       "id": "retail",
